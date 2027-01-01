@@ -27,6 +27,7 @@ mod manager;
 mod media;
 mod monitor;
 mod muse;
+mod muse_import;
 mod surface;
 mod theme;
 mod visibility;
@@ -152,11 +153,14 @@ unsafe fn menu(h: HWND) {
                     "暫停動畫"
                 },
             ),
-            (9, "小八貓 · 待機"),
-            (10, "小八貓 · 工作"),
-            (11, "小八貓 · 喚醒"),
+            (17, "匯入 Muse 圖片與動畫…"),
+            (9, "Muse · 待機"),
+            (10, "Muse · 工作中"),
+            (11, "Muse · 喚醒"),
         ] {
-            if (9..=11).contains(&id)&&!S.with_borrow(|s|s.muse.has_clip){continue;}
+            if (9..=11).contains(&id) && !S.with_borrow(|s| s.muse.has_state((id - 9) as usize)) {
+                continue;
+            }
             AppendMenuW(menu, MF_STRING, id, w(text).as_ptr());
         }
         AppendMenuW(menu, MF_SEPARATOR, 0, null());
@@ -204,6 +208,7 @@ unsafe fn menu(h: HWND) {
             let _ = fs::remove_file(dir().join("muse-target"));
         }
         7 => muse::choose(h, true),
+        17 => muse_import::choose(h),
         8 => muse::pause(h),
         9..=11 => {
             muse::state((id - 9) as usize);
@@ -308,6 +313,7 @@ unsafe extern "system" fn proc(h: HWND, m: u32, a: usize, b: isize) -> isize {
         m if m == WM_APP + 4 => performance::wake(h),
         m if m == WM_APP + 5 => release::received(h),
         m if m == WM_APP + 6 => release::welcome(h,true),
+        m if m == muse_import::COMPLETE => muse_import::received(h),
         WM_TIMER if a == 9 => {SetTimer(h,9,3600000,None);release::periodic(h);},
         WM_TIMER if a == 8 => performance::retry(h),
         WM_TIMER if a == 7 => aqi::refresh(h),

@@ -9,7 +9,8 @@ pub struct Muse {
     pub target: Option<PathBuf>,
     pub step: u32,
     pub paused: bool,
-    pub has_clip: bool,
+    profile: Option<PathBuf>,
+    states: [bool; 3],
 }
 pub(crate) fn decode(path: &Path) -> Option<media::Picture> {
     if fs::metadata(path).ok()?.len() > 12 * 1024 * 1024 {
@@ -27,25 +28,47 @@ pub(crate) fn decode(path: &Path) -> Option<media::Picture> {
 }
 impl Muse {
     pub fn release_canvas(&mut self){self.canvas=None;}
-    pub fn can_animate(&self)->bool{!self.paused&&(self.has_clip||self.image.is_some())}
+    pub fn can_animate(&self)->bool{!self.paused&&(self.states.iter().any(|available| *available)||self.image.is_some())}
+    pub fn has_state(&self, mode: usize) -> bool { self.states[mode] }
     pub fn load() -> Self {
         let target = fs::read_to_string(dir().join("muse-target"))
             .ok()
             .map(PathBuf::from)
             .filter(|p| valid(p));
+        let legacy = decode(&dir().join("muse-image"));
+        let profile = if legacy.is_none() { muse_import::current() } else { None };
+        let image = profile.as_deref().and_then(muse_import::avatar).or(legacy);
+        let states = available_states(profile.as_deref());
         Self {
             clip: Clip {
-                mode: 2,
+                mode: if states[2] { 2 } else { 0 },
                 ..Default::default()
             },
             canvas: None,
             target,
-            image: decode(&dir().join("muse-image")),
+            image,
             paused: dir().join("muse-paused").exists(),
-            has_clip: cache().join("idle.pbgra").is_file(),
+            profile,
+            states,
             step: 0,
         }
     }
+}
+fn available_states(profile: Option<&Path>) -> [bool; 3] {
+    let legacy = cache();
+    let folder = profile.unwrap_or(&legacy);
+    muse_import::CLIP_NAMES.map(|name| frame_count(&folder.join(name)).is_some())
+}
+
+pub fn use_import(profile: PathBuf, image: media::Picture) {
+    let states = available_states(Some(&profile));
+    S.with_borrow_mut(|s| {
+        s.muse.clip = Clip::default();
+        s.muse.image = Some(image);
+        s.muse.profile = Some(profile);
+        s.muse.states = states;
+    });
+    let _ = fs::remove_file(dir().join("muse-image"));
 }
 fn valid(p: &Path) -> bool {
     p.is_absolute()
@@ -85,7 +108,12 @@ pub unsafe fn choose(h: HWND, image: bool) {
     let ok = if image {
         if let Some(pic) = decode(&path) {
             if fs::copy(&path, dir().join("muse-image")).is_ok() {
-                S.with_borrow_mut(|s| s.muse.image = Some(pic));
+                S.with_borrow_mut(|s| {
+                    s.muse.image = Some(pic);
+                    s.muse.profile = None;
+                    s.muse.states = available_states(None);
+                    s.muse.clip = Clip::default();
+                });
                 true
             } else {
                 false
@@ -131,12 +159,13 @@ pub unsafe fn pause(h: HWND) {
 }
 
 use std::io::{Read, Seek, SeekFrom};
-const FRAME: usize = 176 * 176 * 4;
+use muse_import::FRAME;
 #[derive(Default)]
 pub struct Clip {
     file: Option<fs::File>,
     mode: usize,
     index: usize,
+    frames: usize,
     buf: Vec<u8>,
 }
 fn cache() -> PathBuf {
@@ -245,28 +274,37 @@ pub unsafe fn launch(h: HWND) {
     }
 }
 pub fn state(mode: usize) {
-    S.with_borrow_mut(|s| {
+    let legacy = S.with_borrow_mut(|s| {
         s.muse.clip = Clip {
             mode,
             ..Default::default()
         };
         s.muse.paused = false;
-        s.muse.image = None;
+        let legacy = s.muse.profile.is_none();
+        if legacy { s.muse.image = None; }
+        legacy
     });
     let _ = fs::remove_file(dir().join("muse-paused"));
-    let _ = fs::remove_file(dir().join("muse-image"));
+    if legacy { let _ = fs::remove_file(dir().join("muse-image")); }
+    unsafe { performance::optimize_later(); }
+}
+fn frame_count(path: &Path) -> Option<usize> {
+    let len = fs::metadata(path).ok()?.len();
+    (len > 0 && len % FRAME as u64 == 0 && len <= (120 * FRAME) as u64)
+        .then_some((len / FRAME as u64) as usize)
 }
 impl Clip {
-    fn next(&mut self, paused: bool) -> Option<&[u8]> {
+    fn next_from(&mut self, folder: &Path, paused: bool) -> Option<&[u8]> {
         let mode = if paused { 3 } else { self.mode };
-        if self.file.is_none() || self.index >= 120 || self.buf.is_empty() {
-            if self.index >= 120 && self.mode == 2 {
+        if self.file.is_none() || self.index >= self.frames {
+            if !paused && self.frames != 0 && self.index >= self.frames && self.mode == 2 {
                 self.mode = 0;
                 self.file = None;
                 self.index = 0;
-                return self.next(paused);
+                self.frames = 0;
+                return self.next_from(folder, paused);
             }
-            let file = cache().join(
+            let file = folder.join(
                 [
                     "idle.pbgra",
                     "working.pbgra",
@@ -274,6 +312,7 @@ impl Clip {
                     "avatar.pbgra",
                 ][mode],
             );
+            self.frames = frame_count(&file)?;
             self.file = fs::File::open(file).ok();
             self.buf.resize(FRAME, 0);
             self.index = 0;
@@ -286,6 +325,8 @@ impl Clip {
         self.index += 1;
         Some(&self.buf)
     }
+    #[cfg(test)]
+    fn next(&mut self, paused: bool) -> Option<&[u8]> { self.next_from(&cache(), paused) }
 }
 pub unsafe fn paint(h: HWND, s: &mut State) -> windows::core::Result<()> {
     let p = surface::pad(h);
@@ -300,15 +341,21 @@ pub unsafe fn paint(h: HWND, s: &mut State) -> windows::core::Result<()> {
         ));
     }
     let canvas = &mut m.canvas.as_mut().unwrap().2;
-    if let Some(img) = &m.image {
+    let legacy = m.profile.is_none();
+    let use_clip = if legacy { m.image.is_none() } else { !m.paused };
+    let clip = if use_clip && (m.states[m.clip.mode] || (legacy && m.paused)) {
+        let folder = m.profile.clone().unwrap_or_else(cache);
+        m.clip.next_from(&folder, m.paused)
+    } else { None };
+    if let Some(data) = clip {
+        canvas.picture(data, 176, 176, 0);
+    } else if let Some(img) = &m.image {
         let dy = if m.paused {
             0
         } else {
             (4. * (m.step as f32 * 0.056).sin()) as i32
         };
         canvas.picture(&img.bytes, img.w as usize, img.h as usize, dy);
-    } else if let Some(data) = if m.has_clip{m.clip.next(m.paused)}else{None} {
-        canvas.picture(data, 176, 176, 0);
     } else {
         // A visible import target for portable installs lacking the personal pack.
         let mut icon = vec![0; 64 * 64 * 4];
