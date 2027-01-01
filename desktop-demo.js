@@ -445,4 +445,18 @@
     else renderSamples(activePanel);
   }
   desktop.classList.add('demo-ready');
+  const copyPrompt = document.querySelector('#copy-muse-prompt');
+  if (copyPrompt && navigator.clipboard) {
+    const prompt = document.querySelector('#muse-export-prompt');
+    const status = document.querySelector('#copy-muse-status');
+    copyPrompt.hidden = false;
+    copyPrompt.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(prompt.textContent.trim());
+        status.textContent = '已複製。';
+      } catch {
+        status.textContent = '請選取上方文字並手動複製。';
+      }
+    });
+  }
 })();

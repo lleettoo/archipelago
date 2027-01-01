@@ -52,6 +52,14 @@
 .desktop-recording figcaption { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; margin-bottom:9px; }
 .desktop-recording figcaption span { font-size:12px; color:var(--muted); }
 .desktop-recording video { display:block; width:100%; height:auto; border-radius:16px; background:#172a2c; }
+.muse-guide { margin-top:12px; padding:12px 15px; border:1px solid #79968f45; border-radius:12px; font-size:14px; }
+.muse-guide summary { cursor:pointer; font-weight:700; }
+.muse-guide ol { padding-left:1.55em; margin:14px 0 0; }
+.muse-guide li + li { margin-top:13px; }
+.muse-guide p { margin:5px 0 8px; line-height:1.65; }
+.muse-guide pre { white-space:pre-wrap; overflow-wrap:anywhere; padding:12px; margin:8px 0; border-radius:9px; background:#83a89c17; font:inherit; line-height:1.6; }
+.muse-guide a { text-decoration:underline; }
+.muse-guide-note, #copy-muse-status { color:var(--muted); font-size:12px; }
 @media (max-width:980px) { .hero {grid-template-columns:1fr;} }
 @media (max-width:560px) { .desktop.demo-ready {min-height:425px;} .demo-overlay {font-size:12px;} .widget-grip {top:2px;right:2px;} }
 @media (prefers-reduced-motion:no-preference) { .demo-overlay:not([hidden]) {animation:demo-enter .17s ease-out;} @keyframes demo-enter {from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}} }
