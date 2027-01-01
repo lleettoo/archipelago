@@ -12,14 +12,14 @@
 
 掛件可以個別顯示、調整大小、移動和鎖定。輕量是群島的設計重點。
 
-## 下載 v0.2.0 候選版
+## 下載 v0.2.1 候選版
 
 適用 Windows 10／11 x64，完整實機相容性仍在驗收。
 
-- [Windows 安裝版](https://github.com/lleettoo/archipelago/releases/download/v0.2.0/Archipelago-Setup-x64.exe)
-- [Windows 便攜版](https://lleettoo.github.io/archipelago/Archipelago-portable-x64.zip)（解壓完整資料夾後執行 `Dao.exe`）
+- [Windows 安裝版](https://github.com/lleettoo/archipelago/releases/download/v0.2.1/Archipelago-Setup-x64.exe)
+- [Windows 便攜版](https://github.com/lleettoo/archipelago/releases/download/v0.2.1/Archipelago-portable-x64.zip)（解壓完整資料夾後執行 `Dao.exe`）
 - [在 GitHub 瀏覽原始碼](https://github.com/lleettoo/archipelago/tree/main/src)
-- [原始碼封包](https://lleettoo.github.io/archipelago/Archipelago-source.zip)（程式碼採 MIT 授權，第三方素材與資料依各自授權）
+- [原始碼封包](https://github.com/lleettoo/archipelago/releases/download/v0.2.1/Archipelago-source.zip)（程式碼採 MIT 授權，第三方素材與資料依各自授權）
 
 候選版尚未完成 Windows 程式碼簽章，SmartScreen 可能提示未知發布者。
 
@@ -27,9 +27,9 @@
 
 1. 到 [Muse](https://muse.ai/) 取得透明背景的 `avatar.webp`，或準備自己的 PNG、JPG 或 WebP 圖片。[宣傳頁教學](https://lleettoo.github.io/archipelago/#muse-guide)有可以直接複製的提示詞。
 2. 開啟 Windows 版群島。如果桌面上沒有 Muse，從工作列通知區開啟「掛件管理中心」，開啟 Muse。
-3. 右鍵點桌面上的 Muse →「匯入自己的形象圖片…」，選取圖片。
+在 v0.2.1 發行候選版，把 avatar.webp 和手上有的 idle.webm、working.webm、waking.webm 放在同一個資料夾。右鍵點 Muse →「匯入 Muse 圖片與動畫…」，按住 Ctrl 多選並開啟。沒有的動畫不用選。用右鍵選單切換已匯入的狀態。
 
-目前公開版的右鍵選單可匯入靜態圖片。WebM 動畫檔可以先保存，暫時無法從這個選單直接匯入。
+匯入 WebM 需要支援 libvpx 的 [FFmpeg](https://ffmpeg.org/download.html)。安裝後把 ffmpeg.exe 所在的資料夾加入 PATH，並重開群島。每個動畫會匯入前 5 秒。只換 PNG、JPG 等靜態形象時，使用「匯入自己的形象圖片…」。
 
 ## 試用回饋
 
