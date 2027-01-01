@@ -23,6 +23,14 @@
 
 候選版尚未完成 Windows 程式碼簽章，SmartScreen 可能提示未知發布者。
 
+## 把自己的 Muse 放上桌面
+
+1. 到 [Muse](https://muse.ai/) 取得透明背景的 `avatar.webp`，或準備自己的 PNG、JPG 或 WebP 圖片。[宣傳頁教學](https://lleettoo.github.io/archipelago/#muse-guide)有可以直接複製的提示詞。
+2. 開啟 Windows 版群島。如果桌面上沒有 Muse，從工作列通知區開啟「掛件管理中心」，開啟 Muse。
+3. 右鍵點桌面上的 Muse →「匯入自己的形象圖片…」，選取圖片。
+
+目前公開版的右鍵選單可匯入靜態圖片。WebM 動畫檔可以先保存，暫時無法從這個選單直接匯入。
+
 ## 試用回饋
 
 哪個掛件好用、哪裡卡卡的，都歡迎到 [GitHub Issues](https://github.com/lleettoo/archipelago/issues) 留言。回報問題時，可以附上 Windows 版本、群島版本和重現步驟。
