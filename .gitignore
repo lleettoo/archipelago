@@ -1,0 +1,9 @@
+.build/
+/target/
+/Dao.exe
+
+/muse-avatar-pack.zip
+/avatar-cache/
+/design/dot-avatar.png
+/design/dot-link.txt
+/muse-avatar-pack*.zip
