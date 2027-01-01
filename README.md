@@ -16,8 +16,9 @@
 
 適用 Windows 10／11 x64，完整實機相容性仍在驗收。
 
-- [Windows 安裝版](https://lleettoo.github.io/archipelago/Archipelago-Setup-x64.exe)
+- [Windows 安裝版](https://github.com/lleettoo/archipelago/releases/download/v0.2.0/Archipelago-Setup-x64.exe)
 - [Windows 便攜版](https://lleettoo.github.io/archipelago/Archipelago-portable-x64.zip)（解壓完整資料夾後執行 `Dao.exe`）
+- [在 GitHub 瀏覽原始碼](https://github.com/lleettoo/archipelago/tree/main/src)
 - [原始碼封包](https://lleettoo.github.io/archipelago/Archipelago-source.zip)（程式碼採 MIT 授權，第三方素材與資料依各自授權）
 
 候選版尚未完成 Windows 程式碼簽章，SmartScreen 可能提示未知發布者。
